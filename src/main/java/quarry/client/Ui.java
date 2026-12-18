@@ -1,5 +1,6 @@
 package quarry.client;
 
+import net.minecraft.client.gl.RenderPipelines;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -95,11 +96,11 @@ public class Ui {
    public static void text(DrawContext c, TextRenderer f, String s, int x, int y, int col, float scale, boolean bold, boolean shadow) {
       col = fade(col);
       if (col >>> 24 >= 5) {
-         c.getMatrices().push();
-         c.getMatrices().translate((float)x, (float)y, 0.0F);
-         c.getMatrices().scale(scale, scale, 1.0F);
+         c.getMatrices().pushMatrix();
+         c.getMatrices().translate((float)x, (float)y);
+         c.getMatrices().scale(scale, scale);
          c.drawText(f, comp(s, bold), 0, 0, col, shadow);
-         c.getMatrices().pop();
+         c.getMatrices().popMatrix();
       }
    }
 
@@ -108,10 +109,10 @@ public class Ui {
       if (col >>> 24 != 0 && w > 0 && h > 0) {
          int k = (int)Math.max(1L, Math.round(MinecraftClient.getInstance().getWindow().getScaleFactor()));
          if (k > 1) {
-            c.getMatrices().push();
-            c.getMatrices().scale(1.0F / (float)k, 1.0F / (float)k, 1.0F);
+            c.getMatrices().pushMatrix();
+            c.getMatrices().scale(1.0F / (float)k, 1.0F / (float)k);
             rr(c, x * k, y * k, w * k, h * k, r * k, col);
-            c.getMatrices().pop();
+            c.getMatrices().popMatrix();
          } else {
             rr(c, x, y, w, h, r, col);
          }
@@ -171,8 +172,8 @@ public class Ui {
          int W = w * k;
          int H = h * k;
          int R = Math.max(0, Math.min(r * k, Math.min(W, H) / 2));
-         c.getMatrices().push();
-         c.getMatrices().scale(1.0F / (float)k, 1.0F / (float)k, 1.0F);
+         c.getMatrices().pushMatrix();
+         c.getMatrices().scale(1.0F / (float)k, 1.0F / (float)k);
          c.fill(X + R, Y, X + W - R, Y + t, col);
          c.fill(X + R, Y + H - t, X + W - R, Y + H, col);
          c.fill(X, Y + R, X + t, Y + H - R, col);
@@ -207,7 +208,7 @@ public class Ui {
             }
          }
 
-         c.getMatrices().pop();
+         c.getMatrices().popMatrix();
       }
    }
 
@@ -251,11 +252,11 @@ public class Ui {
       int th = Math.round(GH * unit);
       float pu = u * unit;
       float pv = v * unit;
-      c.getMatrices().push();
-      c.getMatrices().translate((float)x, (float)y, 0.0F);
-      c.getMatrices().scale(1.0F / k, 1.0F / k, 1.0F);
+      c.getMatrices().pushMatrix();
+      c.getMatrices().translate((float)x, (float)y);
+      c.getMatrices().scale(1.0F / k, 1.0F / k);
       if (ph > 2 * pr) {
-         c.drawTexture(RenderLayer::getGuiTextured, tex, 0, pr, pu, pv + pr, pw, ph - 2 * pr, tw, th, col);
+         c.drawTexture(RenderPipelines.GUI_TEXTURED, tex, 0, pr, pu, pv + pr, pw, ph - 2 * pr, tw, th, col);
       }
 
       for (int i = 0; i < pr; i++) {
@@ -263,12 +264,12 @@ public class Ui {
          int inset = (int)Math.ceil(pr - Math.sqrt(Math.max(0.0, (double)pr * pr - dy * dy)));
          int lw = pw - 2 * inset;
          if (lw > 0) {
-            c.drawTexture(RenderLayer::getGuiTextured, tex, inset, i, pu + inset, pv + i, lw, 1, tw, th, col);
-            c.drawTexture(RenderLayer::getGuiTextured, tex, inset, ph - 1 - i, pu + inset, pv + ph - 1 - i, lw, 1, tw, th, col);
+            c.drawTexture(RenderPipelines.GUI_TEXTURED, tex, inset, i, pu + inset, pv + i, lw, 1, tw, th, col);
+            c.drawTexture(RenderPipelines.GUI_TEXTURED, tex, inset, ph - 1 - i, pu + inset, pv + ph - 1 - i, lw, 1, tw, th, col);
          }
       }
 
-      c.getMatrices().pop();
+      c.getMatrices().popMatrix();
    }
 
    /**
@@ -300,11 +301,11 @@ public class Ui {
       }
 
       Identifier id = Identifier.of("quarry_client", "textures/gui/" + name + ".png");
-      c.getMatrices().push();
-      c.getMatrices().translate(x, y, 0.0F);
-      c.getMatrices().scale(w / size, h / size, 1.0F);
-      c.drawTexture(RenderLayer::getGuiTextured, id, 0, 0, 0.0F, 0.0F, size, size, size, size, col);
-      c.getMatrices().pop();
+      c.getMatrices().pushMatrix();
+      c.getMatrices().translate(x, y);
+      c.getMatrices().scale(w / size, h / size);
+      c.drawTexture(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0.0F, 0.0F, size, size, size, size, col);
+      c.getMatrices().popMatrix();
    }
 
    /** Гладкая капсула из двух половинок круга и середины. */
@@ -315,14 +316,14 @@ public class Ui {
       }
 
       Identifier id = Identifier.of("quarry_client", "textures/gui/circle.png");
-      c.getMatrices().push();
-      c.getMatrices().translate((float)x, (float)y, 0.0F);
-      c.getMatrices().scale(h / 256.0F, h / 256.0F, 1.0F);
+      c.getMatrices().pushMatrix();
+      c.getMatrices().translate((float)x, (float)y);
+      c.getMatrices().scale(h / 256.0F, h / 256.0F);
       int total = Math.round(w * 256.0F / h);
-      c.drawTexture(RenderLayer::getGuiTextured, id, 0, 0, 0.0F, 0.0F, 128, 256, 256, 256, fc);
-      c.drawTexture(RenderLayer::getGuiTextured, id, total - 128, 0, 128.0F, 0.0F, 128, 256, 256, 256, fc);
+      c.drawTexture(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0.0F, 0.0F, 128, 256, 256, 256, fc);
+      c.drawTexture(RenderPipelines.GUI_TEXTURED, id, total - 128, 0, 128.0F, 0.0F, 128, 256, 256, 256, fc);
       c.fill(128, 2, total - 128, 254, fc);
-      c.getMatrices().pop();
+      c.getMatrices().popMatrix();
    }
 
    public static void shadow(DrawContext c, int x, int y, int w, int h, int r) {
@@ -351,8 +352,8 @@ public class Ui {
       int[] a = Glyphs.sample(name, p);
       if (a != null) {
          int ca = col >>> 24 & 0xFF;
-         c.getMatrices().push();
-         c.getMatrices().scale(1.0F / (float)k, 1.0F / (float)k, 1.0F);
+         c.getMatrices().pushMatrix();
+         c.getMatrices().scale(1.0F / (float)k, 1.0F / (float)k);
 
          for (int py = 0; py < p; py++) {
             int px = 0;
@@ -375,7 +376,7 @@ public class Ui {
             }
          }
 
-         c.getMatrices().pop();
+         c.getMatrices().popMatrix();
       }
    }
 

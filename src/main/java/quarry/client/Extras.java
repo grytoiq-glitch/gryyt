@@ -1,5 +1,6 @@
 package quarry.client;
 
+import net.minecraft.client.render.RenderLayers;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
@@ -118,13 +119,13 @@ public class Extras {
    private static void render(WorldRenderContext ctx) {
       MinecraftClient mc = MinecraftClient.getInstance();
       VertexConsumerProvider consumers = ctx.consumers();
-      MatrixStack ps = ctx.matrixStack();
+      MatrixStack ps = ctx.matrices();
       if (mc.world == null || mc.player == null || consumers == null || ps == null) {
          return;
       }
 
-      Vec3d cam = ctx.camera().getPos();
-      float pt = mc.getRenderTickCounter().getTickDelta(false);
+      Vec3d cam = Gfx.camPos(ctx);
+      float pt = mc.getRenderTickCounter().getTickProgress(false);
       long now = System.currentTimeMillis();
       double t = (now % 1000000L) / 1000.0;
       ClientPlayerEntity p = mc.player;
@@ -135,9 +136,9 @@ public class Extras {
 
       ps.push();
       // картинка неба рисуется первой (обычное смешивание), остальное свечение поверх
-      Sky.dome(mc, consumers, ps.peek().getPositionMatrix(), ctx.camera().getYaw(), ctx.camera().getPitch(), pt, t);
-      Gfx.begin(consumers.getBuffer(RenderLayer.getLightning()), ps.peek().getPositionMatrix(),
-            ctx.camera().getYaw(), ctx.camera().getPitch());
+      Sky.dome(mc, consumers, ps.peek().getPositionMatrix(), Gfx.camYaw(), Gfx.camPitch(), pt, t);
+      Gfx.begin(consumers.getBuffer(RenderLayers.lightning()), ps.peek().getPositionMatrix(),
+            Gfx.camYaw(), Gfx.camPitch());
 
       Sky.render(mc, pt, t);
       Flair.world(cam, mc, pt, t, px, py, pz, p.getHeight(), third);
@@ -175,15 +176,15 @@ public class Extras {
 
       More.world(cam, pt, t, px, py, pz, p.getHeight(), third);
       if (Config.get("sakura") || third && Config.get("halo")) {
-         Gfx.layer(consumers.getBuffer(RenderLayer.getDebugQuads()));
+         Gfx.layer(consumers.getBuffer(RenderLayers.debugQuads()));
          More.solid(cam, t, px, py, pz, p.getHeight(), third);
-         Gfx.layer(consumers.getBuffer(RenderLayer.getLightning()));
+         Gfx.layer(consumers.getBuffer(RenderLayers.lightning()));
       }
 
       if (!HOLES.isEmpty() || !BOLTS.isEmpty()) {
          boolean black = Config.setting("killfx", "color") == 6;
          // ядро дыры и чёрный цвет: на аддитивном слое чёрный невидим, поэтому обычное смешивание
-         Gfx.layer(consumers.getBuffer(RenderLayer.getDebugQuads()));
+         Gfx.layer(consumers.getBuffer(RenderLayers.debugQuads()));
          Gfx.dark = true;
          for (double[] h : HOLES) {
             double age = (now - h[3]) / 1800.0;
@@ -194,7 +195,7 @@ public class Extras {
 
          if (!black) {
             Gfx.dark = false;
-            Gfx.layer(consumers.getBuffer(RenderLayer.getLightning()));
+            Gfx.layer(consumers.getBuffer(RenderLayers.lightning()));
          }
 
          blackHoles(cam, now);

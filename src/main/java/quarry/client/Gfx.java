@@ -11,6 +11,19 @@ import org.joml.Matrix4f;
  */
 @Environment(EnvType.CLIENT)
 final class Gfx {
+   /** Позиция камеры в мире (в 1.21.11 берётся из render state). */
+   static net.minecraft.util.math.Vec3d camPos(net.fabricmc.fabric.api.client.rendering.v1.world.AbstractWorldRenderContext c) {
+      return c.worldState().cameraRenderState.pos;
+   }
+
+   static float camYaw() {
+      return net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getYaw();
+   }
+
+   static float camPitch() {
+      return net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPitch();
+   }
+
    private static VertexConsumer vc;
    private static Matrix4f m;
    /** Оси камеры: вправо, вверх, вперёд. */

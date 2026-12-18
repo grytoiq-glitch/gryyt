@@ -77,11 +77,7 @@ public class QuarryClient implements ClientModInitializer {
       Commands.init();
       Fx.init();
       Nametags.init();
-      LivingEntityFeatureRendererRegistrationCallback.EVENT.register((LivingEntityFeatureRendererRegistrationCallback)(type, renderer, helper, ctx) -> {
-         if (renderer instanceof PlayerEntityRenderer pr) {
-            helper.register(new HatLayer(pr));
-         }
-      });
+      // TODO 1.21.11: HatLayer (шапка на игроке) отключён до переноса на новый рендер сущностей
       ScreenEvents.AFTER_INIT.register((AfterInit)(client, screen, w, h) -> {
          if (screen instanceof HandledScreen) {
             ScreenEvents.afterRender(screen).register((AfterRender)(s, ctx, mx, my, delta) -> {

@@ -1,6 +1,5 @@
 package quarry.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,8 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AfterEntities;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -79,11 +77,11 @@ public class Nametags {
    }
 
    public static void init() {
-      WorldRenderEvents.AFTER_ENTITIES.register((AfterEntities)ctx -> {
-         MV.set(RenderSystem.getModelViewMatrix());
-         PRJ.set(RenderSystem.getProjectionMatrix());
-         cam = ctx.camera().getPos();
-         partial = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false);
+      WorldRenderEvents.END_EXTRACTION.register(ctx -> {
+         MV.set(ctx.viewMatrix());
+         PRJ.set(ctx.cullProjectionMatrix());
+         cam = Gfx.camPos(ctx);
+         partial = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
          ok = true;
       });
    }
@@ -245,9 +243,9 @@ public class Nametags {
 
       float fade = p.isSneaky() ? 0.6F : 1.0F;
       Ui.GA = fade;
-      ctx.getMatrices().push();
-      ctx.getMatrices().translate((float)t.sx(), (float)t.sy(), 0.0F);
-      ctx.getMatrices().scale(size, size, 1.0F);
+      ctx.getMatrices().pushMatrix();
+      ctx.getMatrices().translate((float)t.sx(), (float)t.sy());
+      ctx.getMatrices().scale(size, size);
       int x = -w / 2;
       int y = -h - (items ? 15 : 3);
       Ui.glass(ctx, x, y, w, h, 8);
@@ -271,16 +269,16 @@ public class Nametags {
 
          for (int i = 0; i < ni; i++) {
             if (!stacks[i].isEmpty()) {
-               ctx.getMatrices().push();
-               ctx.getMatrices().translate((float)(rx + 4 + i * 12), (float)(ry + 2), 0.0F);
-               ctx.getMatrices().scale(0.56F, 0.56F, 1.0F);
+               ctx.getMatrices().pushMatrix();
+               ctx.getMatrices().translate((float)(rx + 4 + i * 12), (float)(ry + 2));
+               ctx.getMatrices().scale(0.56F, 0.56F);
                ctx.drawItem(stacks[i], 0, 0);
-               ctx.getMatrices().pop();
+               ctx.getMatrices().popMatrix();
             }
          }
       }
 
-      ctx.getMatrices().pop();
+      ctx.getMatrices().popMatrix();
       Ui.GA = 1.0F;
    }
 

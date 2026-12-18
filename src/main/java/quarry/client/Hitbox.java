@@ -1,11 +1,12 @@
 package quarry.client;
 
+import net.minecraft.client.render.RenderLayers;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -126,10 +127,10 @@ public class Hitbox {
          MinecraftClient mc = MinecraftClient.getInstance();
          if (mc.world != null && mc.player != null) {
             VertexConsumerProvider consumers = ctx.consumers();
-            MatrixStack ps = ctx.matrixStack();
+            MatrixStack ps = ctx.matrices();
             if (consumers != null && ps != null) {
-               Vec3d cam = ctx.camera().getPos();
-               float pt = mc.getRenderTickCounter().getTickDelta(false);
+               Vec3d cam = Gfx.camPos(ctx);
+               float pt = mc.getRenderTickCounter().getTickProgress(false);
                LivingEntity target = null;
                float fade = 0.0F;
                if (esp) {
@@ -158,7 +159,7 @@ public class Hitbox {
                int style = Config.setting("target_esp", "style");
                boolean boxStyle = style == 5 || style == 6;
                if (boxes || target != null && boxStyle) {
-                  VertexConsumer vc = consumers.getBuffer(RenderLayer.getLines());
+                  VertexConsumer vc = consumers.getBuffer(RenderLayers.lines());
                   ps.push();
                   ps.translate(-cam.x, -cam.y, -cam.z);
                   if (boxes) {
@@ -286,8 +287,8 @@ public class Hitbox {
       double speed = (double)Config.setting("target_esp", "speed") / 8.0;
       double sc = (double)Config.setting("target_esp", "size") / 10.0;
       boolean dust = Config.setting("target_esp", "dust") == 1;
-      double yaw = Math.toRadians((double)ctx.camera().getYaw());
-      double pitch = Math.toRadians((double)ctx.camera().getPitch());
+      double yaw = Math.toRadians((double)Gfx.camYaw());
+      double pitch = Math.toRadians((double)Gfx.camPitch());
       double lx = -Math.sin(yaw) * Math.cos(pitch);
       double ly = -Math.sin(pitch);
       double lz = Math.cos(yaw) * Math.cos(pitch);
@@ -334,7 +335,7 @@ public class Hitbox {
       ITEMS.sort((a, b) -> Double.compare(b.dist(), a.dist()));
       ps.push();
       Matrix4f m = ps.peek().getPositionMatrix();
-      VertexConsumer gv = consumers.getBuffer(RenderLayer.getLightning());
+      VertexConsumer gv = consumers.getBuffer(RenderLayers.lightning());
 
       for (Hitbox.Item it : ITEMS) {
          it.e().run(gv, m);

@@ -91,10 +91,10 @@ public class Media {
          float sc = Hud.scaleOf("media");
          x = Math.max(0, Math.min(sw - Math.round((float)w * sc), x));
          y = Math.max(0, Math.min(sh - Math.round((float)h * sc), y));
-         ctx.getMatrices().push();
-         ctx.getMatrices().translate((float)x, (float)y, 0.0F);
-         ctx.getMatrices().scale(sc, sc, 1.0F);
-         ctx.getMatrices().translate((float)(-x), (float)(-y), 0.0F);
+         ctx.getMatrices().pushMatrix();
+         ctx.getMatrices().translate((float)x, (float)y);
+         ctx.getMatrices().scale(sc, sc);
+         ctx.getMatrices().translate((float)(-x), (float)(-y));
          Ui.GA = p;
          Hud.card(x, y, w, h, 10);
          Ui.rrect(ctx, x + 6, y + 6, 22, 22, 11, acc & 16777215 | 1073741824);
@@ -117,7 +117,7 @@ public class Media {
          }
 
          Ui.GA = 1.0F;
-         ctx.getMatrices().pop();
+         ctx.getMatrices().popMatrix();
          return new int[]{x, y, Math.round((float)w * sc), Math.round((float)h * sc)};
       }
    }

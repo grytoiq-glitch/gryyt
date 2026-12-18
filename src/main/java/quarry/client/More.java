@@ -407,12 +407,12 @@ public final class More {
             double a = Gfx.rnd(i + (int)(now / 420.0 + Gfx.rnd(i, 81)) * 46, 82) * 6.283;
             double start = edge * (0.55 + 0.35 * life);
             int len = (int)(edge * 0.16);
-            ctx.getMatrices().push();
-            ctx.getMatrices().translate((float)cx, (float)cy, 0.0F);
-            ctx.getMatrices().multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotation((float)a));
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate((float)cx, (float)cy);
+            ctx.getMatrices().rotate((float)a);
             int al = (int)(110.0 * speedFade * Math.sin(Math.PI * life));
             ctx.fill((int)start, 0, (int)start + len, 1, al << 24 | 0xFFFFFF);
-            ctx.getMatrices().pop();
+            ctx.getMatrices().popMatrix();
          }
       }
 

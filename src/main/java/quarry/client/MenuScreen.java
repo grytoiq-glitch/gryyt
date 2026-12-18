@@ -133,10 +133,10 @@ public class MenuScreen extends Screen {
       int mx = (int)this.localX(mouseX);
       int my = (int)this.localY(mouseY);
       float sc = this.fit * (0.92F + 0.08F * prog);
-      ctx.getMatrices().push();
-      ctx.getMatrices().translate((float)this.width / 2.0F, (float)this.height / 2.0F + (1.0F - prog) * 14.0F, 0.0F);
-      ctx.getMatrices().scale(sc, sc, 1.0F);
-      ctx.getMatrices().translate((float)(-this.width) / 2.0F, (float)(-this.height) / 2.0F, 0.0F);
+      ctx.getMatrices().pushMatrix();
+      ctx.getMatrices().translate((float)this.width / 2.0F, (float)this.height / 2.0F + (1.0F - prog) * 14.0F);
+      ctx.getMatrices().scale(sc, sc);
+      ctx.getMatrices().translate((float)(-this.width) / 2.0F, (float)(-this.height) / 2.0F);
       int px = (this.width - W) / 2;
       int py = (this.height - H) / 2;
       frost(ctx, px, py, W, H, 24);
@@ -164,7 +164,7 @@ public class MenuScreen extends Screen {
          Ui.draw(ctx, this.textRenderer, this.tip, tipX + 7, tipY + 5, -594716, false);
       }
 
-      ctx.getMatrices().pop();
+      ctx.getMatrices().popMatrix();
       super.render(ctx, mouseX, mouseY, delta);
    }
 
@@ -313,8 +313,8 @@ public class MenuScreen extends Screen {
          float vis = 1.0F - Math.max(0.0F, Math.min(1.0F, over / (lh * 0.3F)));
          if (vis > 0.02F) {
             Ui.GA = alpha * vis * in;
-            ctx.getMatrices().push();
-            ctx.getMatrices().translate((1.0F - in) * 18.0F, cy - Math.round(cy), 0.0F);
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate((1.0F - in) * 18.0F, cy - Math.round(cy));
             int ry = Math.round(cy);
             if (line instanceof String title) {
                Ui.text(ctx, this.textRenderer, title, x + 2, ry + 5, -1, 1.3F, true, true);
@@ -326,7 +326,7 @@ public class MenuScreen extends Screen {
                }
             }
 
-            ctx.getMatrices().pop();
+            ctx.getMatrices().popMatrix();
          }
 
          cy += lh;
@@ -354,11 +354,11 @@ public class MenuScreen extends Screen {
       Ui.ring(ctx, bx, by, CARD_W, 36, 10, Ui.lerp(0x20FFFFFF, acc, a * 0.6F));
       int textW = CARD_W - 46;
       Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, f[2], textW), bx + 9, by + 8, -1, false);
-      ctx.getMatrices().push();
-      ctx.getMatrices().translate(bx + 9.0F, by + 21.0F, 0.0F);
-      ctx.getMatrices().scale(0.75F, 0.75F, 1.0F);
+      ctx.getMatrices().pushMatrix();
+      ctx.getMatrices().translate(bx + 9.0F, by + 21.0F);
+      ctx.getMatrices().scale(0.75F, 0.75F);
       Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, f[3], (int)(textW / 0.75F)), 0, 0, 0x99FFFFFF, false);
-      ctx.getMatrices().pop();
+      ctx.getMatrices().popMatrix();
       int tx = bx + CARD_W - 32;
       int ty = by + 11;
       Ui.rrect(ctx, tx, ty, 26, 14, 7, Ui.lerp(0xC0141A28, acc | 0xFF000000, a));

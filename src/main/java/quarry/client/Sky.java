@@ -1,5 +1,6 @@
 package quarry.client;
 
+import net.minecraft.client.render.RenderLayers;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import javax.imageio.ImageIO;
@@ -171,7 +172,7 @@ final class Sky {
       float fade = Math.min(1.0F, (now - changedAt) / 600.0F);
       double drift = Config.setting("skyfx", "drift") == 1 ? t * 0.5 : 0.0;
 
-      Gfx.begin(consumers.getBuffer(RenderLayer.getDebugQuads()), matrix, yaw, pitch);
+      Gfx.begin(consumers.getBuffer(RenderLayers.debugQuads()), matrix, yaw, pitch);
       if (fade < 1.0F && fromStyle >= 0 && fromStyle != style && GRIDS[fromStyle] != null) {
          draw(GRIDS[fromStyle], radius, bright, alpha, drift, mc);
       }

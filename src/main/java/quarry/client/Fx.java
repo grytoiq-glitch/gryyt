@@ -1,13 +1,14 @@
 package quarry.client;
 
+import net.minecraft.client.render.RenderLayers;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.client.render.RenderLayer;
@@ -308,7 +309,7 @@ public class Fx {
       MinecraftClient mc = MinecraftClient.getInstance();
       if (mc.world != null && mc.player != null) {
          VertexConsumerProvider consumers = ctx.consumers();
-         MatrixStack ps = ctx.matrixStack();
+         MatrixStack ps = ctx.matrices();
          if (consumers != null && ps != null) {
             boolean circles;
             boolean ribbon;
@@ -332,11 +333,11 @@ public class Fx {
             boolean bursts = !KILLS.isEmpty() && Config.get("killfx");
             boolean hitsOn = !HITS.isEmpty() && Config.get("hit_fx");
             if (circles || ribbon || sparks || outline || bursts || hitsOn) {
-               Vec3d cam = ctx.camera().getPos();
-               float pt = mc.getRenderTickCounter().getTickDelta(false);
+               Vec3d cam = Gfx.camPos(ctx);
+               float pt = mc.getRenderTickCounter().getTickProgress(false);
                double time = (double)(System.currentTimeMillis() % 1000000L) / 1000.0;
-               double yaw = Math.toRadians((double)ctx.camera().getYaw());
-               double pitch = Math.toRadians((double)ctx.camera().getPitch());
+               double yaw = Math.toRadians((double)Gfx.camYaw());
+               double pitch = Math.toRadians((double)Gfx.camPitch());
                double lx = -Math.sin(yaw) * Math.cos(pitch);
                double ly = -Math.sin(pitch);
                double lz = Math.cos(yaw) * Math.cos(pitch);
@@ -541,7 +542,7 @@ public class Fx {
                      float rx = (float)(col >> 16 & 0xFF) / 255.0F;
                      float g = (float)(col >> 8 & 0xFF) / 255.0F;
                      float bl = (float)(col & 0xFF) / 255.0F;
-                     VertexConsumer lv = consumers.getBuffer(RenderLayer.getLines());
+                     VertexConsumer lv = consumers.getBuffer(RenderLayers.lines());
                      ps.push();
                      ps.translate(-cam.x, -cam.y, -cam.z);
                      VertexRendering.drawBox(ps, lv, box, rx, g, bl, 1.0F);
@@ -558,7 +559,7 @@ public class Fx {
                   ITEMS.sort((x, y) -> Double.compare(y.dist(), x.dist()));
                   ps.push();
                   Matrix4f m = ps.peek().getPositionMatrix();
-                  VertexConsumer gv = consumers.getBuffer(RenderLayer.getLightning());
+                  VertexConsumer gv = consumers.getBuffer(RenderLayers.lightning());
 
                   for (Fx.Item it : ITEMS) {
                      it.e().run(gv, m);

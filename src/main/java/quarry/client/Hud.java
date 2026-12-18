@@ -87,14 +87,14 @@ public class Hud {
    }
 
    private static void begin(int x, int y, float sc) {
-      G.getMatrices().push();
-      G.getMatrices().translate((float)x, (float)y, 0.0F);
-      G.getMatrices().scale(sc, sc, 1.0F);
-      G.getMatrices().translate((float)(-x), (float)(-y), 0.0F);
+      G.getMatrices().pushMatrix();
+      G.getMatrices().translate((float)x, (float)y);
+      G.getMatrices().scale(sc, sc);
+      G.getMatrices().translate((float)(-x), (float)(-y));
    }
 
    private static void end() {
-      G.getMatrices().pop();
+      G.getMatrices().popMatrix();
    }
 
    private static final java.util.Map<String, Integer> WIDTHS = new java.util.HashMap<>();

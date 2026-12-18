@@ -10,3 +10,11 @@
 3. HUD: HudRenderCallback может быть помечен устаревшим.
 
 Порядок работ: собрать -> прислать лог ошибок -> чинить по кругу.
+
+## Раунд 1 (сделано автоматически)
+- Fabric API: WorldRenderEvents/WorldRenderContext теперь в пакете `...rendering.v1.world`.
+- Камера: позиция через `Gfx.camPos(ctx)`, углы через `Gfx.camYaw()/camPitch()`.
+- RenderLayer.getLightning/getDebugQuads/getLines -> RenderLayers.lightning()/debugQuads()/lines().
+- DrawContext: Matrix3x2fStack (pushMatrix/popMatrix/translate(x,y)/scale(x,y)/rotate), drawTexture с RenderPipelines.GUI_TEXTURED.
+- Nametags: матрицы проекции берутся в событии END_EXTRACTION.
+- Временно отключены (папка disabled/): HatLayer (шапка на игроке), FogMixin (туман).
